@@ -1099,6 +1099,8 @@ details summary{cursor:pointer}
 @media (min-width:900px){
 :root[data-sito][data-tset][data-theme=dark]{--bg:#1d1916;--bg2:#27211d;--card:#2a231f;--fg:#f2e8dc;--fg2:#f2e8dc;--mut:#bcae9e;--bd:#463a31;--acc:#ff7b5e;--kt2:#f2e8dc;--riga:#3a302a;--margine:#7c3a31;--bx1:#33291f;--bx2:#2c3322;--bx3:#3a2b22;--bxp:#0004;--k-in:#2f2722;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root[data-sito][data-tset]:not([data-theme]){--bg:#1d1916;--bg2:#27211d;--card:#2a231f;--fg:#f2e8dc;--fg2:#f2e8dc;--mut:#bcae9e;--bd:#463a31;--acc:#ff7b5e;--kt2:#f2e8dc;--riga:#3a302a;--margine:#7c3a31;--bx1:#33291f;--bx2:#2c3322;--bx3:#3a2b22;--bxp:#0004;--k-in:#2f2722;color-scheme:dark}}
+:root[data-sito][data-tset][data-theme=dark] .dside{background-image:repeating-linear-gradient(0deg,transparent 0 33px,var(--riga) 33px 34px)}:root[data-sito][data-tset][data-theme=dark] .nutBox summary{color:var(--fg)!important}
+@media (prefers-color-scheme:dark){:root[data-sito][data-tset]:not([data-theme]) .dside{background-image:repeating-linear-gradient(0deg,transparent 0 33px,var(--riga) 33px 34px)}:root[data-sito][data-tset]:not([data-theme]) .nutBox summary{color:var(--fg)!important}}
 :root[data-sito][data-tset][data-theme=dark] body{background-color:#1d1916;background-image:repeating-linear-gradient(0deg,transparent 0 33px,#2a2420 33px 34px)}
 @media (prefers-color-scheme:dark){:root[data-sito][data-tset]:not([data-theme]) body{background-color:#1d1916;background-image:repeating-linear-gradient(0deg,transparent 0 33px,#2a2420 33px 34px)}}
 :root[data-sito][data-tset][data-theme=dark] .nav{background:#241e1a;box-shadow:0 2px 0 #3a302a,0 10px 30px #0007}:root[data-sito][data-tset][data-theme=dark] .icon,:root[data-sito][data-tset][data-theme=dark] .sw input,:root[data-sito][data-tset][data-theme=dark] #fBtn,:root[data-sito][data-tset][data-theme=dark] .chip,:root[data-sito][data-tset][data-theme=dark] .filters select,:root[data-sito][data-tset][data-theme=dark] .item,:root[data-sito][data-tset][data-theme=dark] .who,:root[data-sito][data-tset][data-theme=dark] .mine-gara,:root[data-sito][data-tset][data-theme=dark] .wbtn,:root[data-sito][data-tset][data-theme=dark] #home>.empty,:root[data-sito][data-tset][data-theme=dark] .seg input:checked+span,:root[data-sito][data-tset][data-theme=dark] dialog{background:var(--card);color:var(--fg)}
@@ -1801,13 +1803,13 @@ const ZONES=[
 const CUISINE_MAP={italian:'Italia',italiana:'Italia',italia:'Italia',french:'Francia',francese:'Francia',spanish:'Spagna',spagnola:'Spagna',greek:'Grecia',greca:'Grecia',japanese:'Giappone',giapponese:'Giappone',chinese:'Cina',cinese:'Cina',korean:'Corea',thai:'Thailandia',indian:'India',indiana:'India',mexican:'Messico',messicana:'Messico',american:'USA',americana:'USA'};
 // Ingredienti che escludono una dieta
 const ING={
-  meat:/\bpoll|cappon|gallin|faraon|anatr|\boca\b|quagli|piccion|manzo|maial|vitell|agnell|tacchin|\bcarne|guancial|pancett|prosciutt|salam|salsicc|speck|bresaola|mortadell|w[uü]rstel|\brag[uù]|cotechin|lardo|\bnduja|chicken|beef|pork|bacon|\bham\b|coniglio|anatra|brodo di (carne|pollo)/,
-  fish:/\bpesce|tonno|salmon|acciug|alici|gamber|cozze|vongol|calamar|polpo|seppi|merluzz|baccal|branzin|orata|spigola|frutti di mare|scampi|sgombr|sardin|bottarga|fish|shrimp|tuna|salmon|colatura/,
+  meat:/\bgalletto\b|\bcostin[ae]\b(?! di (sedano|bietol|cardo))|\brane\b|cotenn|\bfegat|\btrippa|rigagli|animell|\bpecora\b(?<!(ricotta|formaggio|latte|cacio|yogurt) di pecora)|frankfurter|\bpoll|cappon|gallin|faraon|anatr|\boca\b|quagli|piccion|manzo|maial|vitell|agnell|tacchin|\bcarne|guancial|pancett|prosciutt|salam|salsicc|speck|bresaola|mortadell|w[uü]rstel|\brag[uù]|cotechin|lardo|\bnduja|chicken|beef|pork|bacon|\bham\b|coniglio|anatra|brodo di (carne|pollo)/,
+  fish:/\bpesci?(olin)?\b|\bpesciolin|\bmollusch|cefal[oi]\b|sogliol|\btrot[ae]\b|totan[oi]|palombo|trigli[ae]\b|stoccafiss|\bnasello\b|aragost|astice|granch|mazzancoll|\bcarpa\b|tilapia|anguill|lampuk|\bcernia|\bsarde\b|worcester|\bpesce|tonno|salmon|acciug|alici|gamber|cozze|vongol|calamar|polpo|seppi|merluzz|baccal|branzin|orata|spigola|frutti di mare|scampi|sgombr|sardin|bottarga|fish|shrimp|tuna|salmon|colatura/,
   dairy:/latte(?! di (soia|mandorl|avena|riso|cocco)| vegetale)|burro(?! di (arachid|cacao|mandorl))|panna(?! vegetale)|formagg|parmigian|grana|pecorin|mozzarell|ricotta|mascarpone|stracchin|gorgonzol|yogurt(?! (di soia|vegetale))|besciamell|scamorz|provol|fontina|burrata|stracciatell|cheese|butter|\bmilk|\bcream\b|feta|emmental|asiago/,
   egg:/\buov[oa]|tuorl|album|\begg|maionese/,
   honey:/\bmiele|honey/,
   gluten:/farina(?! di (riso|mais|ceci|mandorl|cocco|grano saraceno|castagne|lenticchie|tapioca)| senza glutine)|\bpasta\b(?! senza glutine)|spaghett|penne|fusilli|rigatoni|tagliatell|lasagn|gnocch|tortellin|ravioli|\bpane\b|pangrattat|cous ?cous|\borzo\b|farro|seitan|\bbirra|biscott|pizza|focaccia|cracker|bulgur|semola|grissin|piadin|pan di spagna|frolla|sfoglia|flour|bread|noodle|udon|ramen|salsa di soia/,
-  nuts:/\bnoc[ei]\b|nocciol|mandorl|pistacch|anacard|arachid|pinoli|frutta secca|noci pecan|macadamia|almond|walnut|hazelnut/
+  nuts:/\bnoc[ei]\b|nocciol|mandorl|pistacch|anacard|arachid|pinoli|frutta secca|noci pecan|macadamia|almond|walnut|hazelnut|nutella|gianduia|gianduja|marzapane/
 };
 // Mai vegetariano né vegano (v191): grassi animali e brodi che non sono dichiarati vegetali. L'unico brodo ammesso è quello vegetale
 // (o il liquido di cottura di verdure e legumi): nell'Artusi e nei ricettari di casa «brodo» da solo è brodo di carne
@@ -1816,12 +1818,47 @@ const NONVEG_HARD=/\bstrutto|\blard(o|ell|ellat)\b|ciccioli|cicoli|\bsugna|\bseg
 const NONVEG_BRODO=/\bdad[oi]\b(?!\s+(di\b|vegetal|ai funghi))|\bbrodo\b(?!\s+(vegetal|vegan|di verdur|delle verdure|di legumi|di cottura|di funghi|ai funghi|di alghe|di kombu|di fagioli|dei fagioli|di ceci|dei ceci|di lenticchie|delle lenticchie|di scalogno|di sedano|di porri|di zucca|di miso|di lievito|per brodo vegetal|da brodo))/i;
 // true se la ricetta non può essere vegetariana: grassi o brodi animali scritti, oppure «brodo» o «dado» senza dire che è vegetale
 // (nei passaggi «il brodo» da solo va bene se tra gli ingredienti il brodo è già dichiarato vegetale)
-function nonVeg(ings,steps,title){const cl=x=>(x||[]).join('\n').replace(/\b(a|in|piccoli|piccolissimi|grossi|cubetti o)\s+dad[oi]\b/gi,' '),I=cl(ings),S=cl(steps); // «tagliate a dadi» non è il dado da brodo
+/* v193 — carne e pesce per nome, cercati anche nei passaggi: molte fonti li citano solo lì («infarinare il baccalà») e la ricetta risultava vegetariana */
+const CARNE_PESCE=/\bgalletto\b|\bcostin[ae]\b(?! di (sedano|bietol|cardo))|\bspuntatur|\bchiocciole\b(?! (di pasta|rigat))|\brane\b|\bmollusch|\bcrostace|\bpesciolin|\bbianchetti\b|frankfurter|\bcotenn|\bcastrat|cacciagion|selvaggin|\bgelatina\b(?!\s*(di|d'|al|alla|vegetal|\(agar))|worcester|\bcarn[ei]\b|carne secca|\bpoll(o|i|astr\w*)\b|\bgallin|cappon[ei]|faraon|\banatr|\boca\b|\bquagli|\bpiccion|\bmanzo|\bmaial|\bsuin[oa]|\bbovin[oa]|\bvitell|\bagnell|(?<!(?:ricotta|formaggio|latte|cacio|yogurt) di )\bpecora\b|\babbacchio|\bcapretto|\btacchin|\bconigli|\blepre\b|cinghial|prosciutt|\bsalam[ei]\b|salamino|salsicc|\bspeck\b|bresaol|mortadell|w[uü]rstel|cotechin|zampon[ei]\b|nduja|chorizo|\bfegat|rigagli|animell|midollo|\btrippa|\brag[uù](?! (di|alle|ai|con) (verdur|lenticch|soia|funghi|seitan|tofu|legumi|melanzan)| veg)|\bpesc[ei]\b(?! d'april)|\btonn[oi]\b|salmon[ei]|acciug|\balici\b|gamber|mazzancoll|scampi|aragost|astice|granch|cozze|vongol|calamar|totan[oi]|\bpolp[oi]\b(?!\s+di)|seppi[ae]|merluzz|baccal|stoccafiss|\bnaselli?o?\b(?! \(parte)|branzin|trigli[ae]\b|\bcarpa\b|ricciol[ae]\b|\bcernia|lumach[ei]\b|arsell|tellin[ae]|ostric|capesant|capasant|\borat[ae]\b|spigol[ae]|\bcefal[oi]|sogliol|palombo|\btrot[ae]\b|tilapia|anguill|sgombr|sardin[ae]|\bsarde\b|\bsardell|bottarga|colatura/i;
+function carnePesce(ings,steps,title){
+  const cl=t=>String(t||'').replace(/petoncian\w*\s*\(pesce\)/gi,'melanzane').replace(/uov[ao] di quagli\w*/gi,'uova').replace(/["«“]salam[ei]["»”]/gi,'rotolo').replace(/\bpesche?\b/gi,' ').replace(/salam[ei] (di|al) cioccolat\w*/gi,'dolce');
+  const dolce=/cioccolat|cacao/i.test((ings||[]).join(' ')),hit=t=>{t=cl(t);if(dolce)t=t.replace(/\bsalam[ei]\b/gi,' ');return CARNE_PESCE.test(t)};
+  if(hit(title)||(ings||[]).some(hit))return true;
+  // un piatto «ottimo come contorno di carni» resta vegetariano: conta solo quello che si mette nella ricetta
+  return (steps||[]).some(x=>String(x).split(/(?<=[.;:])\s+/).some(f=>hit(f)&&!/contorn|accompagnat[oa] da|bistecche|al posto (del|della|di)|invece (del|della|di)|a forma di|forma (del|di) salam/i.test(f)))}
+function nonVeg(ings,steps,title){if(carnePesce(ings,steps,title))return true;const cl=x=>(x||[]).join('\n').replace(/\b(a|in|piccoli|piccolissimi|grossi|cubetti o)\s+dad[oi]\b/gi,' '),I=cl(ings),S=cl(steps); // «tagliate a dadi» non è il dado da brodo
   if(NONVEG_HARD.test(I)||NONVEG_HARD.test(S))return true;
   if(/vegetal|vegan|vegetarian/i.test(title||'')||VEG_OK.test(I))return false; // il brodo è dichiarato vegetale: «il brodo», «il dado» si riferiscono a quello
   return NONVEG_BRODO.test(I)||NONVEG_BRODO.test(S)}
-function vegFix(r){try{if(!r||!Array.isArray(r.diets)||!r.diets.some(d=>d==='Vegetariano'||d==='Vegano'))return r;
-  if(nonVeg(r.ingredients,r.steps,r.title))r.diets=r.diets.filter(d=>d!=='Vegetariano'&&d!=='Vegano');}catch{}return r}
+/* v193 — «Senza glutine» e «Vegano» smentiti dagli ingredienti scritti: pane, pangrattato, farina di grano; uova, burro, formaggio, miele.
+   Prima si tolgono le parole che ingannano: patate a pasta gialla, pasta di curry, lievito di birra, zucchero semolato, sgranati, melagrana, panna di soia */
+const ingTxt=r=>(r.ingredients||[]).join('\n').toLowerCase();
+const noGlut=t=>t.replace(/a pasta \w+|pasta d(i |')[a-zà-ù]+|lievito (secco )?di birra|semolat\w*|semol(a|ino) di (mais|riso)|farinace\w*|farin[ae] (di|d') ?(teff|miglio|quinoa|sorgo|manioca|cassava|platano|patate|cocco|arachidi|soia|avena senza glutine|fave|piselli)|farina gialla|[^\n]*senza glutine[^\n]*/g,' ');
+const noAnim=t=>t.replace(/sgranat\w*|melagran\w*|a grana|\bgrana (media|fine|grossa)|(panna|latte|yogurt|burro|formaggio|besciamella|maionese)[^\n]{0,14}(vegan|veget|di soia|d'arachid|di arachid|di cocco|di cacao|di mandorl|d'avena|di avena|di riso)\w*|[^\n]*\bvegan\w*[^\n]*|senza uova/g,' ');
+// le stesse smentite scritte nei passaggi o nel titolo (la lista degli ingredienti delle fonti è spesso incompleta); «servire con pane» o «a piacere» non contano
+const PASSI_NO={'Senza glutine':/\binfarin|\bpan(e|gratta\w*) grattug|pangrattat|\bpane\b|\bcrostin|\bcroston|\bbiscott[oi]\b|savoiard|pavesin|\bspaghett|\brigaton|\bpenne\b|\bfusill|tagliatell|\btrenett|\blasagn|\bmaccheron|couscous|cous cous|\bbulgur|\bseitan|salsa di soia|\bpan di spagna|pasta (frolla|sfoglia|bris)|\b(la|di) pasta\b(?! d)/,
+  'Senza lattosio':/\bburro\b|imburr|\bformaggi[oi]?\b|parmigian|\bpecorino|\bricotta|mozzarell|mascarpon|\bstracchin|\bpanna\b|\blatte\b/,'Senza uova':/\b(uov[ao]|tuorl[oi]|album[ei])\b/};
+const passiTxt=(r,tutto)=>[r.title||'',...(r.steps||[]).flatMap(x=>String(x).split(/(?<=[.;])\s+/)).filter(f=>!(!tutto&&/\bserv|accompagn/i.test(f))&&!/a piacere|come il miele|si può|\bmai\b|\bsenza\b|non è richiest|consistenza|simil|grande|grandi|volume|variant|contenitor|grattugia da|esempio|dovesse|bianco latte|a differenza|differenza/i.test(f))].join('\n').toLowerCase();
+/* Ingredienti che contengono latte o uova senza dirlo nel nome. CERTI: valgono sempre. FORSE: prodotti pronti che di solito li contengono,
+   si lasciano passare solo se la riga o il titolo dice «vegano», «senza uova», «di riso», «di semola» */
+const LATTE_CERTO=/\bghee\b|latticell|buttermilk|emment|\bbrie\b|camembert|caciocav|cacioricott|caciott|\bcacio\b|taleggio|grovier|gruy[eè]r|vacherin|fontal|caprino|\btomin[oi]\b|\btoma\b|crescenza|squacqueron|raschera|\bbitto\b|castelmagno|montasio|raviggiuol|prescins|quark|\bskyr\b|katyk|qurut|matsoni|kajmak|suluguni|kefir(?! d'acqua)|siero di latte|paneer|hallou|cuajada|queso|akkawi|fiordilatte|fior di latte|dulce de leche|nutella|gianduia|gianduj|cioccolat\w* (al latte|bianc)|crema (pasticcer|chantilly|inglese)|\bfet[a]\b(?=\s*($|\(|\n|sbriciol|greca))/m;
+const UOVA_CERTE=/savoiard|pavesin|\bmering|crema (pasticcer|inglese)|all['’]uovo|pan di spagna|\bzabaion|\bamarett[io]\b(?! di saronno)|\btorrone/;
+const LATTE_FORSE=/\bpesto\b|\bgelato\b|frolla|pasta sfoglia|bris[eé]e?|\bbriosc?he?\b|\bbiscott[oi]\b|\bcroissant|pan ?brioche|pandoro|panettone/;
+const UOVA_FORSE=/\bpastella\b|\bgelato\b|frolla|\bbriosc?he?\b|\bbiscott[oi]\b|tagliatell|fettuccin|pappardell|tagliolin|\btagliatelline|\blasagn|\bravioli|tortell(in|on|i\b)|cappellett|agnolott|pandoro|panettone/;
+const righeForse=r=>/\bvegan/i.test(r.title||'')?'':(r.ingredients||[]).filter(x=>!/vegan|vegetal|senza (uova|latte|lattosio)|di riso|di semola|di soia|cinesi/i.test(x)).join('\n').toLowerCase();
+function vegFix(r){try{if(!r||!Array.isArray(r.diets)||!r.diets.length)return r;const via=new Set(),D=r.diets;
+  if((D.includes('Vegetariano')||D.includes('Vegano'))&&nonVeg(r.ingredients,r.steps,r.title)){via.add('Vegetariano');via.add('Vegano')}
+  if(D.includes('Vegano')){const t=noAnim(ingTxt(r));if(ING.dairy.test(t)||ING.egg.test(t)||ING.honey.test(t)||/propoli|pappa reale|cera d'api|cocciniglia|\bmosto miele/.test(t)||/\bpesto\b(?! vegan)/i.test((r.steps||[]).join(' ')))via.add('Vegano')}
+  {const t=noAnim(ingTxt(r)),f=righeForse(r);let g=t+'\n'+noAnim(passiTxt(r));if(/kefir d['’]acqua/i.test(r.title||''))g=g.replace(/kefir/g,' ');if(LATTE_CERTO.test(g)||LATTE_FORSE.test(f)){via.add('Senza lattosio');via.add('Vegano')}
+   if(UOVA_CERTE.test(g)||UOVA_FORSE.test(f)){via.add('Senza uova');via.add('Vegano')}}
+  if(D.includes('Senza glutine')&&ING.gluten.test(noGlut(ingTxt(r))))via.add('Senza glutine');
+  const T=noAnim(noGlut(passiTxt(r)));for(const k in PASSI_NO)if(D.includes(k)&&!/\bsenza (glutine|lattosio|uova)\b/i.test(r.title||'')&&PASSI_NO[k].test(T)){
+    if(k==='Senza lattosio'&&/latte (vegetale|di)|panna (vegetale|di)|\bvegan/i.test(ingTxt(r)+' '+(r.title||'')))continue;via.add(k);if(k!=='Senza glutine')via.add('Vegano')}
+  // per i vegani valgono anche le frasi «servite con burro», «accompagnate con yogurt»
+  if(D.includes('Vegano')&&!/\bvegan/i.test(r.title||'')){let v=noAnim(passiTxt(r,true));if(/kefir d['’]acqua/i.test(r.title||''))v=v.replace(/kefir/g,' ');
+    if(!/(latte|panna|burro|yogurt|formaggio) (vegetal|vegan|di (soia|cocco|avena|riso|mandorl|arachid))/.test(ingTxt(r))&&PASSI_NO['Senza lattosio'].test(v)||PASSI_NO['Senza uova'].test(v)||LATTE_CERTO.test(v)||UOVA_CERTE.test(v)||/\b(miele|yogurt)\b/.test(v))via.add('Vegano')}
+  if(via.has('Vegetariano'))via.add('Vegano');
+  if(via.size)r.diets=D.filter(d=>!via.has(d))}catch{}return r}
 try{items.forEach(vegFix)}catch{}
 const EXPLICIT={'Vegano':/\bvegan|\bvegana|\bvegano|plant.?based/,'Vegetariano':/vegetarian/,'Senza glutine':/senza glutine|gluten.?free|glutenfree|celiac/,'Senza lattosio':/senza lattosio|lactose.?free|senza latticini|dairy.?free/,'Senza uova':/senza uova|egg.?free/,'Ipocalorico':/ipocalor|light\b|poche calorie|low.?cal|\bfit\b|dietetic|proteic/};
 
@@ -1851,7 +1888,7 @@ function classify(d){
     if(!has('egg'))diets.add('Senza uova');
     if(!has('nuts'))diets.add('Senza frutta secca');
   }
-  if(nonVeg(d.ingredients,[],d.title)){diets.delete('Vegetariano');diets.delete('Vegano')}
+  if((d.ingredients||[]).length){const ok=vegFix({title:d.title,ingredients:d.ingredients,steps:d.steps||[],diets:[...diets,'Vegetariano']}).diets;for(const k of [...diets])if(!ok.includes(k))diets.delete(k)}
   if(diets.has('Vegano')){diets.add('Vegetariano');diets.add('Senza lattosio');diets.add('Senza uova')}
   if(d.calories&&d.calories<=450)diets.add('Ipocalorico');
   // Zona geografica
@@ -2518,7 +2555,7 @@ function embedOf(i){
 
 /* ---------- Dati aggiornati automaticamente sul sito ---------- */
 // Nell'APK i dati (ricettario, stagioni) arrivano dal sito, che GitHub aggiorna da solo ogni mese; la copia interna serve offline
-const APP_VERSION=192; // aumentare a ogni modifica dell'app: l'APK installato confronta con version.json del sito
+const APP_VERSION=193; // aumentare a ogni modifica dell'app: l'APK installato confronta con version.json del sito
 const SITE='https://gnamina.it/'; // dal 7/11/2026 il sito ha il suo dominio; il vecchio indirizzo ismirill.github.io/aggregatore-ricette/ rimanda qui
 const inApp=!!window.Capacitor||(location.hostname==='localhost'&&location.protocol==='https:');
 async function fetchData(name){
@@ -3142,7 +3179,11 @@ function seasonScore(r,month){
   for(const w of all){if(SEASON_SKIP.has(w)||!t.includes(' '+w))continue;sc+=now.has(w)?1:-1.5}
   return sc;
 }
+// una sola regola per etichette, importazione e menu: una dieta va bene solo se vegFix non la smentisce
+const DIETA_OK=new WeakMap();
+function dietaOk(r,k){let m=DIETA_OK.get(r);if(!m)DIETA_OK.set(r,m={});return k in m?m[k]:m[k]=vegFix({title:r.title,ingredients:r.ingredients||[],steps:r.steps||[],diets:[k]}).diets.includes(k)}
 function allowed(r,diets,avoid){
+  for(const k of ['Vegano','Vegetariano','Senza glutine','Senza lattosio','Senza uova'])if(diets.includes(k)&&!dietaOk(r,k))return false;
   const t=((r.ingredients||[]).join(' ')+' '+r.title).toLowerCase();
   // anche gli ingredienti già riconosciuti nella base (più affidabili del solo testo)
   const keys=(r.b||[]).map(x=>x[0]).join('|');

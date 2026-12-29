@@ -4,6 +4,16 @@ Ogni passo del lavoro, dal più recente. Sito, app Android (APK) e app iOS escon
 
 Gli aggiornamenti notturni automatici del ricettario (traduzioni, Artusi, foto) non sono elencati qui: si vedono nella cronologia dei commit come «Aggiornamento automatico ricettario e versione».
 
+## 2026-12-29
+
+- **Versione 193: ricette dai video, etichette delle diete, tema scuro**
+  - **Prova di 60 ricette dai social** e nuova prova dei link falliti: resoconto in `docs/prove/prova-60-social-2026-12-29.md`. Dei 13 link falliti 9 ora danno una ricetta utilizzabile; dei 14 con difetti 7 sono sistemati.
+  - **Server, video:** quando il post non ha i passaggi o ha solo ingredienti «tipici», il server guarda il video di Facebook, Instagram e TikTok con Gemini (massimo 40 MB, il file si cancella subito dopo). L'analisi in quei casi dura circa 20-35 secondi. Gli ingredienti usati nel video e assenti dalla lista si aggiungono.
+  - **Server, sito del cuoco:** si segue anche il link singolo nella didascalia se porta alla stessa ricetta, e si leggono i blog senza dati strutturati. Escluso vivalafocaccia.com, segnalato da Norton.
+  - **Server, pulizie:** scritte in caratteri speciali, titoletti e attrezzi fuori dagli ingredienti, tempi («un'orata» non è un'ora, «un'ora e mezza» sono 90 minuti), libbre e once in grammi. Analisi in memoria rifatte (ANALYZE_V 13).
+  - **Etichette delle diete:** un solo controllo per ricettario, ricette personali, importazioni e menu, con lo stesso criterio nel server: carne, pesce, uova, latte, miele e derivati. Vegane da 274 a 214, vegetariane da 757 a 697, senza lattosio da 726 a 676, senza uova da 991 a 963, senza glutine da 759 a 701, senza frutta secca da 1.262 a 1.259.
+  - **Tema scuro su computer:** corretti i riquadri laterali e i valori nutrizionali.
+
 ## 2026-11-25
 
 - **Versione 192: il menu usa prima i cibi che scadono**
