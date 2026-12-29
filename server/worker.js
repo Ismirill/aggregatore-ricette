@@ -111,9 +111,9 @@ const previewCached = (env, b) => cached(env, 'preview', cacheUrl(b.url) + (b.tr
 // con lo stesso testo ricevevano la stessa ricetta (quattro video Facebook diventati tutti «Biscuit log», v189)
 // b.yt: il video YouTube della stessa ricetta, trovato sulla pagina del blog del cuoco quando il blog non scrive il procedimento
 const siteYtOf = b => /^[\w-]{11}$/.test(String(b.yt || '')) ? String(b.yt) : '';
-const ANALYZE_V = 13; // versione del prompt di /analyze: aumentarla rifà solo le analisi (non le letture dei post) con le regole nuove
+const ANALYZE_V = 14; // versione del prompt di /analyze: aumentarla rifà solo le analisi (non le letture dei post) con le regole nuove
 const analyzeCached = (env, b) => cached(env, 'analyze', JSON.stringify([ANALYZE_V, str(b.caption || b.title, 9000), ytIdOf(b.url) || (str(b.caption || b.title, 9000).trim().length < 200 ? cacheUrl(b.url) : ''), !!b.haveSteps, str(b.image, 2000), str(b.source, 40), (Array.isArray(b.cats) ? b.cats : []).slice(0, 30), ...(siteYtOf(b) ? [siteYtOf(b)] : [])]), 30 * DAY,
-  () => analyze(env, b), r => !!(r.result && r.result.ingredients?.length && !(r.result.inferred && !r.result.steps?.length))); // le analisi «indovinate» (ingredienti tipici, nessun passaggio) non si salvano: la prossima volta si riprova
+  () => analyze(env, b), r => !!(!r.video_ko && r.result && r.result.ingredients?.length && !(r.result.inferred && !r.result.steps?.length))); // le analisi «indovinate» (ingredienti tipici, nessun passaggio) non si salvano: la prossima volta si riprova
 
 // Scarica la copertina del post (lato server non ci sono blocchi CORS)
 async function imagePart(url) {
@@ -216,8 +216,12 @@ Rispondi solo con JSON: {"is_recipe":true,"title":"","servings":0,"cat":"","diet
   const yid = watch && r.is_recipe !== false ? ytIdOf(b.url) || siteYtOf(b) : '';
   // Facebook, Instagram e TikTok: molti video sono muti, con dosi e passaggi scritti sullo schermo, e la trascrizione non basta (v193)
   const soc = watch && !yid ? socialKind(b.url) : '';
+  // video_ko: il video serviva ma non si è riusciti a guardarlo (Gemini occupato, social che non consegna il file).
+  // La ricetta incompleta si dà lo stesso ma non resta in memoria: la prossima volta si riprova. Un video YouTube troppo lungo non è un guasto (v193)
+  let video_ko = !!(yid || soc) && !(ytIdOf(b.url) && (+b.seconds || 0) > 1500);
   if (yid || soc) try {
     const v = yid ? await ytVideoRecipe(env, yid, ytIdOf(b.url) ? +b.seconds || 0 : 0, multi.first) : await socialVideoRecipe(env, b.url, multi.first, text);
+    if (v) video_ko = false;
     // un reel che è solo un assaggio (una frase) non è un procedimento: meglio dire che manca
     const poor = soc && v && (Array.isArray(v.steps) ? v.steps : []).filter(x => String(x).trim()).length < 2;
     if (v && v.is_recipe !== false && soc && !poor) r.is_recipe = true;
@@ -256,7 +260,7 @@ Rispondi solo con JSON: {"is_recipe":true,"title":"","servings":0,"cat":"","diet
   if (r) tidyIngredients(r);
   // di nuovo, sull'elenco definitivo: dopo il primo controllo possono essersi aggiunti ingredienti e passaggi del video (v193)
   if (r) dietCheck(r);
-  return { result: r };
+  return video_ko ? { result: r, video_ko } : { result: r };
 }
 
 // l'elenco del post ha le dosi (almeno metà delle righe): è scritto dal cuoco e vince su quello letto dal video

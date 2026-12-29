@@ -11,6 +11,7 @@ Gli aggiornamenti notturni automatici del ricettario (traduzioni, Artusi, foto) 
   - **Server, video:** quando il post non ha i passaggi o ha solo ingredienti «tipici», il server guarda il video di Facebook, Instagram e TikTok con Gemini (massimo 40 MB, il file si cancella subito dopo). L'analisi in quei casi dura circa 20-35 secondi. Gli ingredienti usati nel video e assenti dalla lista si aggiungono.
   - **Server, sito del cuoco:** si segue anche il link singolo nella didascalia se porta alla stessa ricetta, e si leggono i blog senza dati strutturati. Escluso vivalafocaccia.com, segnalato da Norton.
   - **Server, pulizie:** scritte in caratteri speciali, titoletti e attrezzi fuori dagli ingredienti, tempi («un'orata» non è un'ora, «un'ora e mezza» sono 90 minuti), libbre e once in grammi. Analisi in memoria rifatte (ANALYZE_V 13).
+  - **Server, ricette incomplete non più in memoria:** se il video serve ma non si riesce a guardarlo (Gemini occupato, social che non lo consegna), la ricetta senza passaggi non resta salvata per 30 giorni: la volta dopo si riprova. Analisi in memoria rifatte (ANALYZE_V 14).
   - **Etichette delle diete:** un solo controllo per ricettario, ricette personali, importazioni e menu, con lo stesso criterio nel server: carne, pesce, uova, latte, miele e derivati. Vegane da 274 a 214, vegetariane da 757 a 697, senza lattosio da 726 a 676, senza uova da 991 a 963, senza glutine da 759 a 701, senza frutta secca da 1.262 a 1.259.
   - **Tema scuro su computer:** corretti i riquadri laterali e i valori nutrizionali.
 
