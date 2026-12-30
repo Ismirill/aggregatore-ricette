@@ -4,6 +4,15 @@ Ogni passo del lavoro, dal più recente. Sito, app Android (APK) e app iOS escon
 
 Gli aggiornamenti notturni automatici del ricettario (traduzioni, Artusi, foto) non sono elencati qui: si vedono nella cronologia dei commit come «Aggiornamento automatico ricettario e versione».
 
+## 2026-12-30
+
+- **Versione 194: protezione dai siti malevoli**
+  - **Falla chiusa:** l'indirizzo del video scritto da un sito di ricette finiva in un riquadro dell'app senza controllo, e una pagina costruita apposta poteva eseguire codice dentro Gnamina. Ora entrano solo YouTube, Vimeo e i social; i link che non sono normali indirizzi web sono bloccati ovunque.
+  - **Server:** ogni sito che non è un social si apre solo dopo il controllo (`safeFetch`): forma dell'indirizzo, elenco nostro (`BAD_HOSTS`), elenchi pubblici di Cloudflare e Quad9 chiesti via DNS, e di nuovo a ogni rimando. Senza risposta dagli elenchi il sito non si apre. Pagine lette fino a 2 MB, niente file che non sono pagine. Nuova richiesta `/site` per l'app.
+  - **App:** prima di leggere un link si chiede se il sito è segnalato, e un sito segnalato non resta nella ricetta. Aprendo un sito che non conosciamo compare «Stai uscendo da Gnamina» con il nome del sito; se è segnalato non si apre.
+  - **Chat e testi:** i messaggi con link segnalati non partono; link, email e siti si tolgono dalle ricette lette dall'AI, che ignora le istruzioni nascoste nei post.
+  - **Prove:** 43 controlli su 43, senza aprire siti pericolosi; i 60 link della prova del 29/12 si leggono come prima.
+
 ## 2026-12-29
 
 - **Versione 193: ricette dai video, etichette delle diete, tema scuro**

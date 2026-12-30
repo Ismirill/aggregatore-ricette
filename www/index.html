@@ -1930,6 +1930,44 @@ function scaleLine(line,f){
   });
 }
 
+/* ---------- Siti pericolosi (30/12/2026) ----------
+   Un link di una ricetta, di una chat o di un backup può portare a un sito truffaldino. Tre difese:
+   1) si aprono solo indirizzi web normali (mai «javascript:» e simili) e nei riquadri video solo i servizi video noti;
+   2) prima di leggere o aprire un sito che non conosciamo si chiede al server se è segnalato (gli si manda solo il link);
+   3) nessun elenco è completo: per i siti che non conosciamo si mostra il nome del sito e si chiede conferma. */
+const SITI_NOTI=['gnamina.it','youtube.com','youtu.be','instagram.com','facebook.com','fb.watch','tiktok.com','pinterest.com','pinterest.it','pin.it','whatsapp.com','wa.me','google.com','google.it','amazon.it','giallozafferano.it','cookist.it','cucchiaio.it','lacucinaitaliana.it','fattoincasadabenedetta.it','misya.info','salepepe.it','buonissimo.it','cookaround.com','agrodolce.it','gamberorosso.it','tavolartegusto.it','ilgiornaledelcibo.it','wikimedia.org','wikipedia.org','wikibooks.org','wikisource.org','creativecommons.org','flickr.com','pixabay.com','theunitools.com','doi.org','viaggiareinpuglia.it','dati.puglia.it','mimit.gov.it','crea.gov.it','github.com','apple.com','wikidata.org','openverse.org','pollinations.ai','developers.cloudflare.com'];
+// indirizzo web normale, oppure '' (altri protocolli, nome@sito, numeri al posto del nome)
+const webUrl=u=>{try{const x=new URL(String(u||''));return /^https?:$/.test(x.protocol)&&!x.username&&!x.password&&/\.[a-z][a-z0-9-]+$/i.test(x.hostname)?x.href:''}catch{return ''}};
+const hostOf=u=>{try{return new URL(u).hostname.toLowerCase().replace(/^www\./,'')}catch{return ''}};
+const sitoNoto=u=>{const h=hostOf(u);return !!webUrl(u)&&SITI_NOTI.some(d=>h===d||h.endsWith('.'+d))};
+const SITI={'vivalafocaccia.com':'bad'}; // sito -> risposta del server, finché l'app resta aperta
+// 'ok' | 'bad' | 'shape' | 'none' | 'unknown' (senza risposta non si può dire che è sicuro)
+async function sitoStato(u){
+  if(!webUrl(u))return 'shape';if(sitoNoto(u))return 'ok';
+  const h=hostOf(u);if(SITI[h])return SITI[h];
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),7000);
+    const r=await fetch(AI_URL+'/site',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u}),signal:ctl.signal});
+    const st=r.ok?String((await r.json()).state||''):'';if(/^(ok|bad|shape|none)$/.test(st))return SITI[h]=st}catch{}
+  return 'unknown'}
+const SITO_MSG={bad:'Questo sito è segnalato come pericoloso (truffa o virus): Gnamina non lo apre',shape:'Questo indirizzo non è un normale sito web: Gnamina non lo apre',unknown:'Non riesco a controllare se questo sito è sicuro: riprova tra poco'};
+// finestra prima di uscire verso un sito che non conosciamo
+async function sitoApri(u){
+  let d=$('#sitoD');if(!d){d=document.createElement('dialog');d.id='sitoD';d.setAttribute('aria-labelledby','sitoT');document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('[data-sx]'))d.close()})}
+  const h=hostOf(u)||String(u).slice(0,60),tasti=x=>`<div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn${x?'':' pri'}" data-sx autofocus>${x?'Torna indietro':'Ho capito'}</button>${x||''}</div>`;
+  d.innerHTML=`<h3 id="sitoT">Controllo il sito…</h3><p style="overflow-wrap:anywhere"><b>${esc(h)}</b></p>${tasti('')}`;d.showModal();
+  const st=await sitoStato(u);if(!d.open)return;
+  if(st==='bad'||st==='shape'){d.innerHTML=`<h3 id="sitoT">⚠️ Sito pericoloso</h3><p style="overflow-wrap:anywhere"><b>${esc(h)}</b></p><p>${SITO_MSG[st]}.</p>${tasti('')}`;return}
+  if(st==='unknown'){d.innerHTML=`<h3 id="sitoT">Sito non controllato</h3><p style="overflow-wrap:anywhere"><b>${esc(h)}</b></p><p>${SITO_MSG.unknown}.</p>${tasti('')}`;return}
+  d.innerHTML=`<h3 id="sitoT">Stai uscendo da Gnamina</h3><p style="overflow-wrap:anywhere">Il link porta a <b>${esc(h)}</b></p><p>${st==='ok'?'Non risulta segnalato, ma è un sito che non conosciamo.':'Questo sito sembra non esistere più.'} Non scrivere password, codici o dati della carta.</p>${tasti(`<a class="btn" data-sx data-sitook href="${esc(webUrl(u))}" target="_blank" rel="noopener noreferrer nofollow">Apri il sito</a>`)}`;
+  d.querySelector('[data-sx]').focus()}
+// Un solo controllo per tutti i link dell'app, anche quelli delle chat e delle ricette ricevute
+for(const ev of ['click','auxclick'])document.addEventListener(ev,e=>{try{
+  const a=e.target.closest?.('a[href]');if(!a||a.hasAttribute('data-sitook'))return;
+  const raw=a.getAttribute('href')||'',x=new URL(raw,location.href);
+  if(!/^https?:$/.test(x.protocol)){if(!/^(mailto|tel|sms|whatsapp|blob|data|gnamina):$/.test(x.protocol)){e.preventDefault();e.stopImmediatePropagation()}return}
+  if(x.host===location.host||x.href.startsWith(AI_URL)||sitoNoto(x.href))return;
+  e.preventDefault();e.stopImmediatePropagation();sitoApri(x.href)}catch{}},true);
+
 /* ---------- Estrazione dati dal link ---------- */
 function sourceOf(url){
   try{const h=new URL(url).hostname.replace(/^www\.|^m\./,'');
@@ -2054,11 +2092,14 @@ function parseCaption(text){
   return res;
 }
 async function getJson(u,ctl){return (await fetch(u,{signal:ctl.signal})).json()}
+let sitoVietato=false; // l'ultimo link letto porta a un sito segnalato: non va salvato nella ricetta
 let readErr=''; // l'ultimo motivo dato dal server per un post che non riesce a leggere
 async function analyze(url,pasted){
-  readErr='';
+  readErr='';sitoVietato=false;
   const ctl=new AbortController();setTimeout(()=>ctl.abort(),10000);
   const src=sourceOf(url);let out={},emptyPost=false;
+  // prima di tutto il sito: se è segnalato non lo si legge, né dal telefono né dal server
+  const st=await sitoStato(url);if(st==='bad'||st==='shape'||st==='unknown'){readErr=SITO_MSG[st];sitoVietato=st!=='unknown';return pasted?{caption:pasted,title:tidyTitle(lines(pasted)[0]||''),image:'',...(p=>({ingredients:p.ingredients,steps:p.steps,time:p.time,servings:p.servings}))(parseCaption(pasted))}:null}
   try{
     if(src==='TikTok'){
       const j=await getJson('https://www.tiktok.com/oembed?url='+encodeURIComponent(url),ctl);
@@ -2074,12 +2115,16 @@ async function analyze(url,pasted){
       // dalla pagina di incorporamento. Per gli altri siti prova prima il browser/WebView, poi il server.
       const social=['Instagram','Facebook','TikTok','Pinterest'].includes(src);
       const useful=g=>g&&(g.ingredients?.length||(g.caption&&g.caption.length>40&&!/^(instagram|tiktok|facebook|log in|accedi|login)\b/i.test(g.caption)&&!/log in or sign up|accedi o iscriviti|make your day/i.test(g.caption)));
-      if(!social)try{const res=await fetch(url,{signal:ctl.signal});html=await res.text();fin=res.url;if(!useful(parseHtml(html)))html=''}catch{}
+      // dal telefono si leggono subito solo i siti noti; gli altri li legge il server, che controlla anche i rimandi
+      const leggi=async()=>{const res=await fetch(url,{signal:AbortSignal.timeout?.(10000)});if(res.url&&res.url!==url&&['bad','shape'].includes(await sitoStato(res.url))){vietato=true;readErr=SITO_MSG.bad;return}html=await res.text();fin=res.url};
+      let vietato=false;
+      if(!social&&sitoNoto(url))try{await leggi();if(!useful(parseHtml(html)))html=''}catch{}
       let transcript='';
       let site=false,partial=false;
       const pre=out; // quello letto prima dal browser (TikTok: titolo dall'oEmbed), da tenere se il server non riesce
-      if(!html&&aiOn())try{const p=await server('/preview',{url});html=p.html;fin=p.url;transcript=String(p.transcript||'');partial=!!p.partial;site=!!p.site}catch(e){if(e?.status===502&&e.message)readErr=e.message}
-      if(!html&&!social)try{const res=await fetch(url,{signal:ctl.signal});html=await res.text();fin=res.url}catch{}
+      if(!html&&aiOn())try{const p=await server('/preview',{url});html=p.html;fin=p.url;transcript=String(p.transcript||'');partial=!!p.partial;site=!!p.site}catch(e){if((e?.status===502||e?.status===403)&&e.message)readErr=e.message;if(e?.status===403)vietato=true}
+      if(!html&&!social&&!vietato)try{await leggi()}catch{}
+      if(vietato){sitoVietato=true;return null}
       out=parseHtml(html||'<html></html>');
       // post letto ma senza didascalia né parlato (un TikTok con il solo video): lo si dice, invece di «non riesco a leggere» (v189)
       if(social&&html&&!transcript&&!useful(out)&&!(out.caption||out.title||'').trim())emptyPost=true;
@@ -2530,7 +2575,7 @@ async function repairThumbs(){
 /* ---------- Video ---------- */
 // Facebook: molti video non si possono incorporare (lo decide l'autore o Facebook, per la musica) e il riquadro mostrerebbe
 // «Non disponibile» senza che l'app possa saperlo. Si mostra la copertina con un tasto che apre il video originale su Facebook.
-function fbHero(i,c1,c2,em){const u=esc(i.finalUrl||i.url||''),im=String(i.image||'');
+function fbHero(i,c1,c2,em){const u=esc(webUrl(i.finalUrl)||webUrl(i.url)),im=String(i.image||'');
   const src=im&&isSocialImg(im)&&aiOn()?AI_URL+'/thumb?u='+encodeURIComponent(im):im;
   return `<a class="heroWrap fbHero" href="${u}" target="_blank" rel="noopener" data-fbu="${u}" style="background:linear-gradient(135deg,${c1}66,${c2}77)" aria-label="Guarda il video su Facebook">
     ${src?`<img class="hero" src="${esc(src)}" alt="" referrerpolicy="no-referrer">`:`<span class="fbEm">${em}</span>`}<span class="fbPlay" aria-hidden="true"></span><span class="fbLbl">▶ Video su Facebook</span></a>`}
@@ -2546,16 +2591,18 @@ async function fbHeroFix(a,i){
 function embedOf(i){
   const u=i.video||i.finalUrl||i.url||'';let m; // i.video: il video girato dall'utente, sul suo canale YouTube
   if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/))return {src:'https://www.youtube-nocookie.com/embed/'+m[1],v:/shorts/.test(u)};
-  if(i.source==='TikTok'){const id=i.videoId||(u.match(/video\/(\d+)/)||[])[1];if(id)return {src:'https://www.tiktok.com/embed/v2/'+id,v:true}}
+  if(i.source==='TikTok'){const id=(/^\d+$/.test(i.videoId||'')?i.videoId:'')||(u.match(/video\/(\d+)/)||[])[1];if(id)return {src:'https://www.tiktok.com/embed/v2/'+id,v:true}}
   if(m=u.match(/instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]+)/))return {src:`https://www.instagram.com/${m[1]==='reels'?'reel':m[1]}/${m[2]}/embed`,v:true};
   if(i.source==='Facebook')return {src:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u),v:false};
-  if(i.videoEmbed)return {src:i.videoEmbed,v:false};
+  // l'indirizzo del video lo scrive il sito della ricetta: solo YouTube e Vimeo, altrimenti una pagina malevola finirebbe dentro l'app
+  const em=String(i.videoEmbed||'').match(/^https:\/\/(?:www\.)?(?:youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})|player\.vimeo\.com\/video\/(\d+))(?:[?#]|$)/);
+  if(em)return {src:em[1]?'https://www.youtube-nocookie.com/embed/'+em[1]:'https://player.vimeo.com/video/'+em[2],v:false};
   return null;
 }
 
 /* ---------- Dati aggiornati automaticamente sul sito ---------- */
 // Nell'APK i dati (ricettario, stagioni) arrivano dal sito, che GitHub aggiorna da solo ogni mese; la copia interna serve offline
-const APP_VERSION=193; // aumentare a ogni modifica dell'app: l'APK installato confronta con version.json del sito
+const APP_VERSION=194; // aumentare a ogni modifica dell'app: l'APK installato confronta con version.json del sito
 const SITE='https://gnamina.it/'; // dal 7/11/2026 il sito ha il suo dominio; il vecchio indirizzo ismirill.github.io/aggregatore-ricette/ rimanda qui
 const inApp=!!window.Capacitor||(location.hostname==='localhost'&&location.protocol==='https:');
 async function fetchData(name){
@@ -3624,14 +3671,14 @@ function openDetail(i){
   const sub=[[i.region,i.country].filter(Boolean).join(', '),i.author].filter(Boolean).join(' · ');
   // Le righe di servizio (fonte, licenze, foto, stime) stanno tutte in fondo, in «Fonti e note»: nella scheda resta solo ciò che serve per cucinare
   const fonti=[];
-  if(i.book&&!i.linked)fonti.push(sourceLine(i));else if(i.url&&!i.book)fonti.push(`Presa da <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.source||sourceOf(i.url))}</a>`);
+  if(i.book&&!i.linked)fonti.push(sourceLine(i));else if(webUrl(i.url)&&!i.book)fonti.push(`Presa da <a href="${esc(webUrl(i.url))}" target="_blank" rel="noopener">${esc(i.source||sourceOf(i.url))}</a>`);
   if(i.linked)fonti.push('Tempo, difficoltà e costo indicati da GialloZafferano','Dati: <a href="https://doi.org/10.5281/zenodo.7265211" target="_blank" rel="noopener">Italian Gastronomic Recipes Dataset</a> (Fossemò, Mignosi, Raggioli, Spezialetti, D\'Asaro, 2022), licenza CC BY 4.0 · ricetta di GialloZafferano');
   if(i.imgFile)fonti.push(`Foto: <a href="${esc(i.imgFile)}" target="_blank" rel="noopener">Wikimedia Commons</a> (licenza libera, autore e licenza nella pagina della foto)`);else if(i.imgCredit)fonti.push(`${esc(i.imgCredit)}${i.imgLink?` · <a href="${esc(i.imgLink)}" target="_blank" rel="noopener">pagina della foto</a>`:''}`);
   if(tm&&!(i.time&&!i.book)&&!i.linked&&!i.world&&!i.pronto&&!i.colazione)fonti.push('Tempi e difficoltà stimati dal testo della ricetta');
   if(i.catBy?.length)fonti.push(`Perché è tra i ${esc(i.cat)}: ${i.catBy.map(b=>esc(b)).join(' · ')} (affidabilità ${esc(i.catConf)})`);
   // I pulsanti in fondo: una griglia a due colonne, tutti della stessa misura
   const acts=[];
-  if(i.url&&i.source!=='Gnamina'&&i.source!=='Aggregatore Ricette')acts.push(`<a class="btn" href="${esc(i.url)}" target="_blank" rel="noopener">${kIc('link')}${i.linked?'Apri su GialloZafferano':'Apri originale'}</a>`);
+  if(webUrl(i.url)&&i.source!=='Gnamina'&&i.source!=='Aggregatore Ricette')acts.push(`<a class="btn" href="${esc(webUrl(i.url))}" target="_blank" rel="noopener">${kIc('link')}${i.linked?'Apri su GialloZafferano':'Apri originale'}</a>`);
   const lnk=i.url&&i.source!=='Gnamina'&&i.source!=='Aggregatore Ricette'?i.url:i.video||'';
   if(lnk)acts.push(`<button type="button" class="btn" id="dCopy" data-u="${esc(lnk)}">${kIc('copy')}Copia il link</button>`);
   acts.push(`<a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent('ricetta '+(i.title||''))}" target="_blank" rel="noopener">${kIc('play')}Cerca su YouTube</a>`);
@@ -3827,7 +3874,7 @@ function openForm(data={}){
   $('#dlgT').textContent=editing?(data.contest?'La tua ricetta in gara':'Modifica ricetta'):(data.contest?'La tua ricetta in gara':'Nuova ricetta');
   // In gara conta quello che fa la persona: niente link da internet, il video si gira con l'app (guida o fotocamera)
   $('#ytL').hidden=!!data.contest;$('#origL').hidden=!data.contest;f.orig.checked=!!data.orig;$('#garaStep').hidden=true;
-  $('#fine').open=false;$('#srcLine').hidden=!data.url;if(data.url)$('#srcLine').innerHTML=`Fonte: <a href="${esc(data.url)}" target="_blank" rel="noopener">${esc(sourceOf(data.url))}</a>`;
+  $('#fine').open=false;$('#srcLine').hidden=!data.url;if(data.url)$('#srcLine').innerHTML=`Fonte: <a href="${esc(webUrl(data.url))}" target="_blank" rel="noopener">${esc(sourceOf(data.url))}</a>`;
   // Sia la nuova ricetta sia la modifica vanno passo per passo, un passo per schermata; la modifica parte dal nome del piatto
   $('#rWiz').hidden=false;$('#wizNav').hidden=false;f.noValidate=true;
   showPv();
@@ -4054,6 +4101,7 @@ async function readRecipe(url,overwrite){
   $('#capL').hidden=(!social&&!f.caption.value)||(!editing&&addMode==='link'&&LINKST==='busy');
   const a=await analyze(url,f.caption.value.trim());
   if(f.url.value!==url)return;
+  if(sitoVietato){f.url.value='';extra.finalUrl='';extra.videoEmbed='';if(!/^data:/.test(extra.image||''))extra.image='';showPv('⚠️ '+readErr+'. Se la ricetta ti interessa, scrivila tu.');return}
   if(!a){$('#capL').hidden=false;showPv(readErr?readErr+(social?'. Intanto puoi copiare la descrizione del post e incollarla qui sotto':''):social?'Non riesco a leggere il post: copia la sua descrizione e incollala qui sotto':'Non riesco a leggere la pagina: compila tu i dati');if(social)f.caption.focus();return}
   const img0=extra.image;Object.assign(extra,{image:String(extra.image||'').startsWith('data:')?extra.image:a.image||extra.image,author:a.author||extra.author,caption:a.caption||extra.caption,transcript:a.transcript||'',partial:!!a.partial,videoId:a.videoId||extra.videoId,videoEmbed:a.videoEmbed||extra.videoEmbed,finalUrl:a.finalUrl||extra.finalUrl});if(extra.image!==img0)covCredit();
   const put=(el,v)=>{if(v&&(overwrite||!el.value))el.value=v};
